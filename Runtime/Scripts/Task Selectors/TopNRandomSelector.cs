@@ -8,15 +8,21 @@ namespace HHG.UtilityAI.Runtime
     public class TopNRandomSelector<TContext> : ITaskSelector<TContext>
     {
         private readonly int topN;
+        private readonly System.Func<float> random;
 
-        public TopNRandomSelector(int topN = 3)
+        public TopNRandomSelector(int topN = 3, System.Func<float> random = null)
         {
             this.topN = Mathf.Max(topN, 1);
+            this.random = random ?? (() => Random.value);
         }
 
         public Task<TContext> Select(Dictionary<Task<TContext>, float> scoredTasks)
         {
-            return scoredTasks.OrderByDescending(kv => kv.Value).Take(topN).Shuffled().FirstOrDefault().Key;
+            if (scoredTasks.Count == 0) return null;
+
+            List<KeyValuePair<Task<TContext>, float>> topTasks = scoredTasks.OrderByDescending(kv => kv.Value).Take(topN).ToList();
+
+            return topTasks.GetRandom(random).Key;
         }
     }
 }

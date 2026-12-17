@@ -8,17 +8,23 @@ namespace HHG.UtilityAI.Runtime
     public class EpsilonGreedySelector<TContext> : ITaskSelector<TContext>
     {
         private readonly float epsilon;
+        private readonly System.Func<float> random;
 
-        public EpsilonGreedySelector(float epsilon = 0.2f)
+        public EpsilonGreedySelector(float epsilon = 0.2f, System.Func<float> random = null)
         {
             this.epsilon = epsilon;
+            this.random = random ?? (() => Random.value);
         }
 
         public Task<TContext> Select(Dictionary<Task<TContext>, float> scoredTasks)
         {
-            if (Random.Range(0f, 1f) < epsilon)
+            if (scoredTasks.Count == 0) return null;
+
+            float roll = random();
+
+            if (roll < epsilon)
             {
-                return scoredTasks.Keys.RandomOrDefault();
+                return scoredTasks.Keys.ToList().GetRandom(random);
             }
 
             return scoredTasks.OrderByDescending(kv => kv.Value).FirstOrDefault().Key;

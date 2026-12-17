@@ -8,11 +8,13 @@ namespace HHG.UtilityAI.Runtime
     {
         private readonly float intelligence;
         private readonly float epsilon;
+        private readonly System.Func<float> random;
 
-        public IntelligenceSelector(float intelligence = 1f, float epsilon = .01f)
+        public IntelligenceSelector(float intelligence = 1f, float epsilon = .01f, System.Func<float> random = null)
         {
             this.intelligence = Mathf.Clamp01(intelligence);
             this.epsilon = Mathf.Max(0f, epsilon);
+            this.random = random ?? (() => Random.value);
         }
 
         public Task<TContext> Select(Dictionary<Task<TContext>, float> scoredTasks)
@@ -49,7 +51,7 @@ namespace HHG.UtilityAI.Runtime
 
                 if (candidates.Count == 0) return fallbackTask;
 
-                return candidates.GetRandom();
+                return candidates.GetRandom(random);
             }
         }
     }
